@@ -1,32 +1,34 @@
+
 /* ==========================================
-   HOSPITAL BILLING MONITORING SYSTEM
-   Modern Responsive Dashboard
+   LCHI HOSPITAL BILLING MONITORING SYSTEM
+   Modern Hospital Green Theme
 ========================================== */
 
 :root {
-    --navy: #102a43;
-    --navy-light: #183b5b;
-    --gold: #d5ad5b;
-    --gold-light: #f8f0df;
+    --navy: #123D32;
+    --navy-light: #195543;
+    --gold: #198754;
+    --gold-light: #E5F3E9;
 
-    --background: #f4f7fb;
-    --surface: #ffffff;
-    --surface-soft: #f8fafc;
+    --background: #F4F8F5;
+    --surface: #FFFFFF;
+    --surface-soft: #F8FBF9;
 
-    --text: #172b42;
-    --muted: #7b8b9e;
-    --border: #e5ebf2;
+    --text: #1D3027;
+    --muted: #718078;
+    --border: #E1EAE4;
 
-    --green: #16845a;
-    --green-bg: #e8f6ef;
-    --orange: #b7791f;
-    --orange-bg: #fff5e5;
-    --red: #c24141;
-    --red-bg: #fff0f0;
+    --green: #198754;
+    --green-bg: #DDF3E5;
+    --orange: #B7791F;
+    --orange-bg: #FFF3CD;
+    --red: #C24141;
+    --red-bg: #FFF0F0;
 
-    --shadow: 0 4px 18px rgba(16, 42, 67, 0.045);
+    --shadow: 0 4px 18px rgba(18, 61, 50, 0.045);
     --radius: 13px;
 }
+
 /* ==========================================
    HIDDEN ELEMENTS
 ========================================== */
@@ -34,6 +36,7 @@
 .hidden {
     display: none !important;
 }
+
 /* ==========================================
    RESET
 ========================================== */
@@ -65,6 +68,7 @@ input {
 
 button {
     -webkit-tap-highlight-color: transparent;
+    cursor: pointer;
 }
 
 /* ==========================================
@@ -83,7 +87,7 @@ button {
 .sidebar {
     width: 255px;
     min-height: 100vh;
-    background: linear-gradient(180deg, #102a43 0%, #0b2035 100%);
+    background: linear-gradient(180deg, #123D32 0%, #0B2E25 100%);
     color: white;
     padding: 27px 17px;
     display: flex;
@@ -130,7 +134,7 @@ button {
 }
 
 .brand small {
-    color: #a8b8c9;
+    color: #B9D3C5;
     font-size: 11px;
 }
 
@@ -170,22 +174,22 @@ button {
     align-items: center;
     justify-content: center;
     gap: 8px;
-    background: var(--navy);
+    background: var(--green);
     color: white;
-    border: 1px solid var(--navy);
+    border: 1px solid var(--green);
     padding: 11px 16px;
     border-radius: 8px;
     font-size: 12px;
     font-weight: 650;
-    cursor: pointer;
     transition: .2s;
     white-space: nowrap;
 }
 
 .refresh-btn:hover {
-    background: var(--navy-light);
+    background: #146C43;
+    border-color: #146C43;
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(16, 42, 67, .15);
+    box-shadow: 0 4px 12px rgba(25, 135, 84, .15);
 }
 
 /* ==========================================
@@ -214,7 +218,7 @@ button {
 .filter-group label {
     font-size: 10px;
     font-weight: 750;
-    color: #738399;
+    color: #718078;
     letter-spacing: .8px;
 }
 
@@ -223,7 +227,7 @@ button {
     width: 100%;
     height: 41px;
     padding: 0 12px;
-    border: 1px solid #dce4ed;
+    border: 1px solid #DCE7DF;
     border-radius: 8px;
     outline: none;
     background: #fff;
@@ -235,31 +239,30 @@ button {
 
 .filter-group select:focus,
 .filter-group input:focus {
-    border-color: #c49b4c;
-    box-shadow: 0 0 0 3px rgba(213, 173, 91, .13);
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgba(25, 135, 84, .12);
 }
 
 .filter-group input::placeholder {
-    color: #a0acb9;
+    color: #A0ACA5;
 }
 
 .clear-btn {
     align-self: end;
     height: 41px;
     padding: 0 15px;
-    background: #f0f3f7;
-    color: #526477;
-    border: 1px solid #e5eaf0;
+    background: var(--gold-light);
+    color: var(--navy);
+    border: 1px solid #D8EBDD;
     border-radius: 8px;
     font-size: 12px;
     font-weight: 650;
-    cursor: pointer;
     transition: .2s;
     white-space: nowrap;
 }
 
 .clear-btn:hover {
-    background: #e7edf4;
+    background: #D1E9D8;
     color: var(--navy);
 }
 
@@ -319,7 +322,7 @@ button {
 
 .page-size-control label {
     font-weight: 650;
-    color: #526477;
+    color: #526B5D;
 }
 
 .page-size-control select {
@@ -334,7 +337,7 @@ button {
 }
 
 .page-size-control select:focus {
-    border-color: var(--gold);
+    border-color: var(--green);
 }
 
 .pagination {
@@ -351,7 +354,6 @@ button {
     color: var(--navy);
     font-size: 11px;
     font-weight: 650;
-    cursor: pointer;
     transition: .2s;
 }
 
@@ -367,7 +369,7 @@ button {
 }
 
 #pageInfo {
-    color: #68798d;
+    color: #687D70;
     font-size: 11px;
     white-space: nowrap;
 }
@@ -382,7 +384,7 @@ button {
     border: 1px solid var(--border);
     border-radius: 9px;
     scrollbar-width: thin;
-    scrollbar-color: #c4cfda #f3f6f9;
+    scrollbar-color: #B8CFC0 #F3F8F4;
 }
 
 .table-wrapper::-webkit-scrollbar {
@@ -390,7 +392,7 @@ button {
 }
 
 .table-wrapper::-webkit-scrollbar-thumb {
-    background: #c4cfda;
+    background: #B8CFC0;
     border-radius: 10px;
 }
 
@@ -408,22 +410,22 @@ thead {
 }
 
 th {
-    background: #f2f5f9;
-    color: #607287;
+    background: #EAF5ED;
+    color: #24543D;
     font-size: 10px;
     font-weight: 750;
     letter-spacing: .55px;
     padding: 15px 13px;
     text-align: left;
     white-space: nowrap;
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid #D5E8DA;
 }
 
 td {
     padding: 14px 13px;
-    border-bottom: 1px solid #edf1f5;
+    border-bottom: 1px solid #EDF2EE;
     font-size: 12px;
-    color: #40546a;
+    color: #405A4A;
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
 }
@@ -433,7 +435,7 @@ tbody tr {
 }
 
 tbody tr:hover {
-    background: #f7f9fc;
+    background: #F3FAF5;
 }
 
 tbody tr:last-child td {
@@ -442,7 +444,7 @@ tbody tr:last-child td {
 
 .patient-name {
     font-weight: 700;
-    color: #183b5b;
+    color: #174B37;
 }
 
 .amount {
@@ -494,7 +496,7 @@ tbody tr:last-child td {
     position: fixed;
     inset: 0;
     z-index: 9999;
-    background: rgba(244, 247, 251, .97);
+    background: rgba(244, 248, 245, .97);
     overflow: hidden;
     padding: 32px;
     display: block;
@@ -514,7 +516,7 @@ tbody tr:last-child td {
 .skeleton {
     position: relative;
     overflow: hidden;
-    background: #e8edf3;
+    background: #E5EEE7;
     border-radius: 7px;
 }
 
@@ -523,10 +525,12 @@ tbody tr:last-child td {
     position: absolute;
     inset: 0;
     transform: translateX(-100%);
-    background: linear-gradient(90deg,
-            transparent,
-            rgba(255, 255, 255, .75),
-            transparent);
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, .75),
+        transparent
+    );
     animation: skeletonShimmer 1.4s infinite;
 }
 
@@ -537,6 +541,7 @@ tbody tr:last-child td {
 }
 
 /* Prevent background scrolling during loading */
+
 body:has(#loading:not(.hidden)) {
     overflow: hidden;
 }
@@ -577,7 +582,7 @@ body:has(#loading:not(.hidden)) {
     padding: 20px;
     margin-bottom: 25px;
     background: white;
-    border: 1px solid #e5ebf2;
+    border: 1px solid var(--border);
     border-radius: 13px;
 }
 
@@ -595,9 +600,9 @@ body:has(#loading:not(.hidden)) {
 .skeleton-panel {
     padding: 23px;
     background: white;
-    border: 1px solid #e5ebf2;
+    border: 1px solid var(--border);
     border-radius: 13px;
-    box-shadow: 0 4px 18px rgba(16, 42, 67, .045);
+    box-shadow: var(--shadow);
 }
 
 .skeleton-panel-header {
@@ -620,14 +625,14 @@ body:has(#loading:not(.hidden)) {
     display: grid;
     gap: 0;
     overflow: hidden;
-    border: 1px solid #e5ebf2;
+    border: 1px solid var(--border);
     border-radius: 9px;
 }
 
 .skeleton-table-header {
     height: 44px;
-    background: #edf1f6;
-    border-bottom: 1px solid #e5ebf2;
+    background: #EAF5ED;
+    border-bottom: 1px solid #D5E8DA;
 }
 
 .skeleton-row {
@@ -635,7 +640,7 @@ body:has(#loading:not(.hidden)) {
     position: relative;
     overflow: hidden;
     background: white;
-    border-bottom: 1px solid #edf1f5;
+    border-bottom: 1px solid #EDF2EE;
 }
 
 .skeleton-row::after,
@@ -644,15 +649,17 @@ body:has(#loading:not(.hidden)) {
     position: absolute;
     inset: 0;
     transform: translateX(-100%);
-    background: linear-gradient(90deg,
-            transparent,
-            rgba(255, 255, 255, .8),
-            transparent);
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, .8),
+        transparent
+    );
     animation: skeletonShimmer 1.4s infinite;
 }
 
 .skeleton-row:nth-child(even) {
-    background: #fafbfd;
+    background: #F7FAF8;
 }
 
 .skeleton-row:last-child {
@@ -667,7 +674,7 @@ body:has(#loading:not(.hidden)) {
     align-items: center;
     gap: 9px;
     margin-top: 22px;
-    color: #718297;
+    color: #718078;
     font-size: 12px;
     font-weight: 600;
 }
@@ -675,7 +682,7 @@ body:has(#loading:not(.hidden)) {
 .skeleton-dot {
     width: 8px;
     height: 8px;
-    background: #d5ad5b;
+    background: var(--green);
     border-radius: 50%;
     animation: skeletonPulse 1s infinite alternate;
 }
@@ -692,82 +699,6 @@ body:has(#loading:not(.hidden)) {
     }
 }
 
-/* Tablet */
-
-@media (max-width: 1000px) {
-    .loading {
-        padding: 24px;
-    }
-
-    .skeleton-filters {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-}
-
-/* Mobile */
-
-@media (max-width: 600px) {
-    .loading {
-        padding: 17px 13px;
-    }
-
-    .skeleton-topbar {
-        gap: 10px;
-    }
-
-    .skeleton-title {
-        width: 130px;
-        height: 22px;
-    }
-
-    .skeleton-subtitle {
-        width: 150px;
-    }
-
-    .skeleton-button {
-        width: 90px;
-        height: 35px;
-    }
-
-    .skeleton-filters {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
-        padding: 14px;
-    }
-
-    .skeleton-panel {
-        padding: 14px;
-    }
-
-    .skeleton-panel-header {
-        align-items: flex-start;
-    }
-
-    .skeleton-heading {
-        width: 140px;
-    }
-
-    .skeleton-panel .skeleton-button {
-        width: 80px;
-    }
-
-    .skeleton-row {
-        height: 43px;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-
-    .skeleton::after,
-    .skeleton-row::after,
-    .skeleton-table-header::after,
-    .skeleton-dot {
-        animation: none;
-    }
-}
-
-
 /* ==========================================
    ERROR MESSAGE
 ========================================== */
@@ -779,7 +710,7 @@ body:has(#loading:not(.hidden)) {
     max-width: min(420px, calc(100vw - 40px));
     background: var(--red-bg);
     color: var(--red);
-    border: 1px solid #f3cccc;
+    border: 1px solid #F3CCCC;
     padding: 15px 18px;
     border-radius: 10px;
     box-shadow: 0 8px 25px rgba(0, 0, 0, .1);
@@ -799,12 +730,17 @@ body:has(#loading:not(.hidden)) {
     .filters {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
-
 }
 
-/* ==========================================
-   SMALL TABLET
-========================================== */
+@media (max-width: 1000px) {
+    .loading {
+        padding: 24px;
+    }
+
+    .skeleton-filters {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
 
 @media (max-width: 850px) {
     .sidebar {
@@ -866,7 +802,7 @@ body:has(#loading:not(.hidden)) {
         white-space: nowrap;
     }
 
-    .brand>div:last-child {
+    .brand > div:last-child {
         min-width: 0;
     }
 
@@ -940,11 +876,6 @@ body:has(#loading:not(.hidden)) {
         font-size: 10px;
     }
 
-    .export-btn {
-        padding: 9px 11px;
-        font-size: 10px;
-    }
-
     .table-controls {
         align-items: flex-start;
         flex-direction: column;
@@ -964,7 +895,6 @@ body:has(#loading:not(.hidden)) {
     .pagination button {
         padding: 9px 10px;
     }
-
 }
 
 /* ==========================================
@@ -980,12 +910,24 @@ body:has(#loading:not(.hidden)) {
         font-size: 8px;
     }
 
-
     .filters {
         grid-template-columns: 1fr;
     }
 
     .topbar {
         flex-direction: column;
+    }
+}
+
+/* ==========================================
+   REDUCED MOTION
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    .skeleton::after,
+    .skeleton-row::after,
+    .skeleton-table-header::after,
+    .skeleton-dot {
+        animation: none;
     }
 }
