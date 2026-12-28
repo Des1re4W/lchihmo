@@ -3,7 +3,7 @@ let filteredRecords = [];
 let currentPage = 1;
 let pageSize = 10;
 const $ = id => document.getElementById(id);
-const API_URL = "https://script.google.com/macros/s/AKfycbykNg2AMeCOTKRBpth9fVWmSA-h0XW_yerv7GrGD1Bpw0gtgK5LVM59C-6kD_GNDvY/exec";
+const API_URL = "https://script.google.com/macros/s/AKfycbyvvxcr1uSMAgflLRhFJCjMnYuy9nQ9MMrJCclHr05l-noAwVtDFgxLz1dUz80sHzk/exec";
 // ==========================================
 // FORMATTING
 // ==========================================
