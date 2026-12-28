@@ -1,0 +1,416 @@
+let allRecords = [];
+let filteredRecords = [];
+let currentPage = 1;
+let pageSize = 10;
+const $ = id => document.getElementById(id);
+const API_URL = "https://script.google.com/macros/s/AKfycbykNg2AMeCOTKRBpth9fVWmSA-h0XW_yerv7GrGD1Bpw0gtgK5LVM59C-6kD_GNDvY/exec";
+// ==========================================
+// FORMATTING
+// ==========================================
+function changePageSize() {
+  pageSize = Number($('pageSize').value);
+  currentPage = 1;
+  updateTable();
+}
+
+function changePage(direction) {
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredRecords.length / pageSize)
+  );
+
+  currentPage += direction;
+  currentPage = Math.max(1, Math.min(currentPage, totalPages));
+
+  updateTable();
+}
+function money(value) {
+    return Number(value || 0).toLocaleString('en-PH', {
+        style: 'currency',
+        currency: 'PHP'
+    });
+}
+
+function escapeHTML(value) {
+    return String(value ?? '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    })[c]);
+}
+
+// Supports dates displayed as MM/DD/YYYY.
+function getDateParts(value) {
+    const match = String(value).match(
+        /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/
+    );
+
+    if (!match) return null;
+
+    const month = Number(match[1]);
+    const day = Number(match[2]);
+    const year = Number(match[3]);
+
+    const date = new Date(year, month - 1, day);
+
+    if (
+        date.getFullYear() !== year ||
+        date.getMonth() !== month - 1 ||
+        date.getDate() !== day
+    ) return null;
+
+    return { month, year };
+}
+
+// ==========================================
+// LOAD BILLING DATA FROM GOOGLE SHEETS API
+// ==========================================
+let billingScript = null;
+let billingTimeout = null;
+
+function loadData() {
+    const loading = $('loading');
+    const error = $('errorMessage');
+
+    loading.classList.remove('hidden');
+    error.classList.add('hidden');
+
+    // Remove previous request
+    if (billingScript) {
+        billingScript.remove();
+        billingScript = null;
+    }
+
+    clearTimeout(billingTimeout);
+
+    // Global callback for Google Apps Script
+    window.handleBillingResponse = function (data) {
+        clearTimeout(billingTimeout);
+
+        loading.classList.add('hidden');
+
+        if (billingScript) {
+            billingScript.remove();
+            billingScript = null;
+        }
+
+        delete window.handleBillingResponse;
+
+        if (!data || !data.success) {
+            showError(data?.message || 'Unable to retrieve billing records.');
+            return;
+        }
+
+        allRecords = Array.isArray(data.records)
+            ? data.records
+            : [];
+
+        populateHmos(data.hmos || []);
+        populateYears();
+        render();
+
+        console.log('HMO CONNECTION SUCCESSFUL');
+        console.log('Available HMO:', data.hmos);
+        console.log('Total Records:', allRecords.length);
+        console.log('Sheet Statistics:', data.sheetStats || []);
+    };
+
+    billingScript = document.createElement('script');
+
+    billingScript.src =
+        API_URL +
+        '?action=getBillingData' +
+        '&callback=handleBillingResponse' +
+        '&_=' + Date.now();
+
+    billingScript.onerror = function () {
+        clearTimeout(billingTimeout);
+        loading.classList.add('hidden');
+
+        delete window.handleBillingResponse;
+
+        showError('Unable to connect to Google Apps Script.');
+
+        billingScript?.remove();
+        billingScript = null;
+    };
+
+    document.body.appendChild(billingScript);
+
+    billingTimeout = setTimeout(function () {
+        if (billingScript) {
+            billingScript.remove();
+            billingScript = null;
+        }
+
+        delete window.handleBillingResponse;
+
+        loading.classList.add('hidden');
+        showError('Google Apps Script request timed out.');
+    }, 30000);
+}
+
+
+
+// ==========================================
+// INITIALIZE WEBSITE
+// ==========================================
+
+document.addEventListener('DOMContentLoaded', () => {
+    loadData();
+});
+
+// ==========================================
+// HMO FILTER
+// ==========================================
+
+function populateHmos(hmos) {
+    const select = $('hmoFilter');
+    const previous = select.value;
+
+    select.innerHTML = '<option value="ALL">All HMO</option>';
+
+    hmos.forEach(hmo => {
+        const option = document.createElement('option');
+        option.value = hmo;
+        option.textContent = hmo;
+        select.appendChild(option);
+    });
+
+    if (hmos.includes(previous)) {
+        select.value = previous;
+    }
+}
+
+// ==========================================
+// YEAR FILTER
+// ==========================================
+
+function populateYears() {
+    const select = $('yearFilter');
+    const previous = select.value;
+
+    const years = [...new Set(
+        allRecords
+            .map(r => getDateParts(r.date)?.year)
+            .filter(Boolean)
+    )].sort((a, b) => b - a);
+
+    select.innerHTML = '<option value="ALL">All Years</option>';
+
+    years.forEach(year => {
+        const option = document.createElement('option');
+        option.value = year;
+        option.textContent = year;
+        select.appendChild(option);
+    });
+
+    if (years.includes(Number(previous))) {
+        select.value = previous;
+    }
+}
+
+// ==========================================
+// FILTER AND RENDER
+// ==========================================
+
+function render() {
+
+    const month = $('monthFilter').value;
+    const year = $('yearFilter').value;
+    const hmo = $('hmoFilter').value;
+    const status = $('statusFilter').value;
+    const search = $('searchInput').value.toLowerCase().trim();
+
+    filteredRecords = allRecords.filter(r => {
+        const parts = getDateParts(r.date);
+
+        if (!parts) return false;
+
+        if (
+            month !== 'ALL' &&
+            String(parts.month).padStart(2, '0') !== month
+        ) return false;
+
+        if (
+            year !== 'ALL' &&
+            parts.year !== Number(year)
+        ) return false;
+
+        if (
+            hmo !== 'ALL' &&
+            r.sheet !== hmo
+        ) return false;
+
+        if (status === 'PAID' && !r.paid) return false;
+        if (status === 'UNPAID' && r.paid) return false;
+
+        const searchable = [
+            r.patient,
+            r.doctor,
+            r.sheet,
+            r.checkNumber
+        ].join(' ').toLowerCase();
+
+        if (search && !searchable.includes(search)) {
+            return false;
+        }
+
+        return true;
+    });
+
+    updateDashboard();
+    updateTable();
+    updateReports();
+}
+
+// ==========================================
+// DASHBOARD
+// ==========================================
+
+function updateDashboard() {
+    const total = filteredRecords.reduce(
+        (sum, r) => sum + Number(r.total || 0), 0
+    );
+
+    const paid = filteredRecords.reduce(
+        (sum, r) => sum + (r.paid ? Number(r.total || 0) : 0), 0
+    );
+
+    const pending = filteredRecords.reduce(
+        (sum, r) => sum + Number(r.pending || 0), 0
+    );
+
+    $('totalPatients').textContent = filteredRecords.length;
+    $('totalBilling').textContent = money(total);
+    $('totalPaid').textContent = money(paid);
+    $('totalPending').textContent = money(pending);
+}
+
+// ==========================================
+// BILLING TABLE
+// ==========================================
+function updateTable() {
+  const body = $('billingTable');
+
+  const totalRecords = filteredRecords.length;
+  const totalPages = Math.max(1, Math.ceil(totalRecords / pageSize));
+
+  currentPage = Math.min(currentPage, totalPages);
+
+  const startIndex = (currentPage - 1) * pageSize;
+  const endIndex = Math.min(startIndex + pageSize, totalRecords);
+
+  const pageRecords = filteredRecords.slice(startIndex, endIndex);
+
+  if (!pageRecords.length) {
+    body.innerHTML = `
+      <tr>
+        <td colspan="10" style="text-align:center;padding:35px">
+          No billing records found.
+        </td>
+      </tr>
+    `;
+  } else {
+    body.innerHTML = pageRecords.map(r => `
+      <tr>
+        <td class="patient-name">${escapeHTML(r.patient)}</td>
+        <td>${escapeHTML(r.date)}</td>
+        <td>${escapeHTML(r.sheet)}</td>
+        <td>${escapeHTML(r.doctor || '—')}</td>
+        <td class="amount">${money(r.hospital)}</td>
+        <td class="amount">${money(r.pf)}</td>
+        <td class="amount"><b>${money(r.total)}</b></td>
+        <td class="amount">${money(r.pending)}</td>
+        <td>
+          <span class="status ${r.paid ? 'paid' : 'unpaid'}">
+            ${r.paid ? 'PAID' : 'UNPAID'}
+          </span>
+        </td>
+        <td>${escapeHTML(r.checkNumber || '—')}</td>
+      </tr>
+    `).join('');
+  }
+
+  $('recordCount').textContent =
+    `Showing ${totalRecords ? startIndex + 1 : 0}–${endIndex} of ${totalRecords} records`;
+
+  $('paginationInfo').textContent =
+    `${totalRecords.toLocaleString()} total records`;
+
+  $('pageInfo').textContent =
+    `Page ${currentPage} of ${totalPages}`;
+
+  $('prevPage').disabled = currentPage <= 1;
+  $('nextPage').disabled = currentPage >= totalPages;
+}
+
+// ==========================================
+// REPORT SUMMARY
+// ==========================================
+
+function updateReports() {
+    const total = filteredRecords.reduce(
+        (s, r) => s + Number(r.total || 0), 0
+    );
+
+    const paid = filteredRecords.reduce(
+        (s, r) => s + (r.paid ? Number(r.total || 0) : 0), 0
+    );
+
+    const pending = filteredRecords.reduce(
+        (s, r) => s + Number(r.pending || 0), 0
+    );
+
+    $('reportSummary').innerHTML = `
+    <p>Total Records: ${filteredRecords.length}</p>
+    <p>Total Billing: ${money(total)}</p>
+    <p>Total Collected: ${money(paid)}</p>
+    <p>Outstanding Balance: ${money(pending)}</p>
+  `;
+}
+
+// ==========================================
+// CLEAR FILTERS
+// ==========================================
+
+function clearFilters() {
+    $('monthFilter').value = 'ALL';
+    $('yearFilter').value = 'ALL';
+    $('hmoFilter').value = 'ALL';
+    $('statusFilter').value = 'ALL';
+    $('searchInput').value = '';
+
+    render();
+}
+
+// ==========================================
+// PAGE NAVIGATION
+// ==========================================
+
+function showPage(page, button) {
+    document.querySelectorAll('.page').forEach(p =>
+        p.classList.add('hidden')
+    );
+
+    $(page).classList.remove('hidden');
+
+    document.querySelectorAll('.nav').forEach(n =>
+        n.classList.remove('active')
+    );
+
+    button.classList.add('active');
+
+    $('pageTitle').textContent = button.textContent.trim();
+}
+
+// ==========================================
+// ERROR MESSAGE
+// ==========================================
+
+function showError(message) {
+    $('errorMessage').textContent = message;
+    $('errorMessage').classList.remove('hidden');
+}

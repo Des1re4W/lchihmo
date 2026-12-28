@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <base target="_top">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/png" href="logo.png">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <link rel="stylesheet" href="styles.css">
+
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+
+    <div class="app">
+
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">H</div>
+                <div>
+                    <h2>HOSPITAL</h2>
+                    <small>Billing Monitoring</small>
+                </div>
+            </div>
+
+            <div class="nav-label">MAIN MENU</div>
+
+            <button class="nav active" onclick="showPage('dashboard',this)">
+                ▦ Dashboard
+            </button>
+
+            <button class="nav" onclick="showPage('records',this)">
+                ▤ Billing Records
+            </button>
+
+            <button class="nav" onclick="showPage('reports',this)">
+                ◷ Reports
+            </button>
+
+            <div class="sidebar-footer">
+                <small>HOSPITAL BILLING SYSTEM</small>
+                <small>Google Sheets Database</small>
+            </div>
+        </aside>
+
+        <main class="main">
+
+            <header class="topbar">
+                <div>
+                    <h2 id="pageTitle">Dashboard</h2>
+                    <p>Patient billing and HMO monitoring</p>
+                </div>
+                <button class="refresh-btn" onclick="loadData()">
+                    ↻ Refresh Data
+                </button>
+            </header>
+
+            <section class="filters">
+                <div class="filter-group">
+                    <label>MONTH</label>
+                    <select id="monthFilter" onchange="render()">
+                        <option value="ALL">All Months</option>
+                        <option value="01">January</option>
+                        <option value="02">February</option>
+                        <option value="03">March</option>
+                        <option value="04">April</option>
+                        <option value="05">May</option>
+                        <option value="06">June</option>
+                        <option value="07">July</option>
+                        <option value="08">August</option>
+                        <option value="09">September</option>
+                        <option value="10">October</option>
+                        <option value="11">November</option>
+                        <option value="12">December</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>YEAR</label>
+                    <select id="yearFilter" onchange="render()">
+                        <option value="ALL">All Years</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>HMO PROVIDER</label>
+                    <select id="hmoFilter" onchange="render()">
+                        <option value="ALL">All HMO</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>PAYMENT STATUS</label>
+                    <select id="statusFilter" onchange="render()">
+                        <option value="ALL">All Status</option>
+                        <option value="PAID">Paid</option>
+                        <option value="UNPAID">Unpaid</option>
+                    </select>
+                </div>
+
+                <div class="filter-group search-group">
+                    <label>SEARCH</label>
+                    <input id="searchInput" placeholder="Patient or doctor..." oninput="render()">
+                </div>
+
+                <button class="clear-btn" onclick="clearFilters()">
+                    Clear Filters
+                </button>
+            </section>
+
+            <section id="dashboard" class="page">
+
+                <div class="stats">
+                    <div class="stat-card">
+                        <span>Total Patients</span>
+                        <h2 id="totalPatients">0</h2>
+                        <small>Filtered records</small>
+                    </div>
+
+                    <div class="stat-card">
+                        <span>Total Billing</span>
+                        <h2 id="totalBilling">₱0.00</h2>
+                        <small>Hospital + PF</small>
+                    </div>
+
+                    <div class="stat-card">
+                        <span>Total Collected</span>
+                        <h2 id="totalPaid">₱0.00</h2>
+                        <small>Paid accounts</small>
+                    </div>
+
+                    <div class="stat-card warning">
+                        <span>Pending Balance</span>
+                        <h2 id="totalPending">₱0.00</h2>
+                        <small>Outstanding accounts</small>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h3>Patient Billing Records</h3>
+                            <p>Records from all HMO worksheets</p>
+                        </div>
+
+                    </div>
+                    <div class="table-controls">
+                        <div class="page-size-control">
+                            <label for="pageSize">Show</label>
+                            <select id="pageSize" onchange="changePageSize()">
+                                <option value="10">10</option>
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                                <option value="500">500</option>
+                                <option value="1000">1,000</option>
+                            </select>
+                            <span>records per page</span>
+                        </div>
+
+                        <div id="paginationInfo"></div>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>NAME OF PATIENT</th>
+                                    <th>DATE</th>
+                                    <th>HMO</th>
+                                    <th>DOCTOR</th>
+                                    <th>HOSP BILL</th>
+                                    <th>PF BILL</th>
+                                    <th>TOTAL AMOUNT</th>
+                                    <th>PENDING BALANCE</th>
+                                    <th>PAID</th>
+                                    <th>CHECK NUMBER</th>
+                                </tr>
+                            </thead>
+                            <tbody id="billingTable"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="table-footer">
+                        <span id="recordCount">Showing 0 records</span>
+
+                        <div class="pagination">
+                            <button id="prevPage" onclick="changePage(-1)" disabled>
+                                ← Previous
+                            </button>
+
+                            <span id="pageInfo">Page 1 of 1</span>
+
+                            <button id="nextPage" onclick="changePage(1)" disabled>
+                                Next →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+            <section id="records" class="page hidden">
+                <div class="panel">
+                    <h3>All Billing Records</h3>
+                    <p>Use the filters above to find specific patient accounts.</p>
+                    <div id="recordsSummary"></div>
+                </div>
+            </section>
+
+            <section id="reports" class="page hidden">
+                <div class="panel">
+                    <h3>Billing Reports</h3>
+                    <p>Summary based on your selected month, year, HMO and payment status.</p>
+                    <div id="reportSummary"></div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <div id="loading" class="loading">
+        <div class="skeleton-container">
+
+            <div class="skeleton-topbar">
+                <div>
+                    <div class="skeleton skeleton-title"></div>
+                    <div class="skeleton skeleton-subtitle"></div>
+                </div>
+                <div class="skeleton skeleton-button"></div>
+            </div>
+
+            <div class="skeleton-filters">
+                <div class="skeleton skeleton-filter"></div>
+                <div class="skeleton skeleton-filter"></div>
+                <div class="skeleton skeleton-filter"></div>
+                <div class="skeleton skeleton-filter"></div>
+                <div class="skeleton skeleton-filter search"></div>
+            </div>
+
+            <div class="skeleton-stats">
+                <div class="skeleton-card">
+                    <div class="skeleton skeleton-label"></div>
+                    <div class="skeleton skeleton-number"></div>
+                    <div class="skeleton skeleton-caption"></div>
+                </div>
+
+                <div class="skeleton-card">
+                    <div class="skeleton skeleton-label"></div>
+                    <div class="skeleton skeleton-number"></div>
+                    <div class="skeleton skeleton-caption"></div>
+                </div>
+
+                <div class="skeleton-card">
+                    <div class="skeleton skeleton-label"></div>
+                    <div class="skeleton skeleton-number"></div>
+                    <div class="skeleton skeleton-caption"></div>
+                </div>
+
+                <div class="skeleton-card">
+                    <div class="skeleton skeleton-label"></div>
+                    <div class="skeleton skeleton-number"></div>
+                    <div class="skeleton skeleton-caption"></div>
+                </div>
+            </div>
+
+            <div class="skeleton-panel">
+                <div class="skeleton-panel-header">
+                    <div>
+                        <div class="skeleton skeleton-heading"></div>
+                        <div class="skeleton skeleton-subtitle"></div>
+                    </div>
+                    <div class="skeleton skeleton-button"></div>
+                </div>
+
+                <div class="skeleton-table">
+                    <div class="skeleton-table-header"></div>
+
+                    <div class="skeleton-row"></div>
+                    <div class="skeleton-row"></div>
+                    <div class="skeleton-row"></div>
+                    <div class="skeleton-row"></div>
+                    <div class="skeleton-row"></div>
+                </div>
+            </div>
+
+            <div class="skeleton-loading-text">
+                <span class="skeleton-dot"></span>
+                Loading hospital billing records...
+            </div>
+
+        </div>
+    </div>
+
+    <div id="errorMessage" class="error hidden"></div>
+
+</body>
+
+</html>
