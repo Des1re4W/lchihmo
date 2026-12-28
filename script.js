@@ -30,6 +30,86 @@ function money(value) {
         currency: 'PHP'
     });
 }
+// ==========================================
+// DASHBOARD STATISTICS
+// ==========================================
+
+function numericAmount(value) {
+    if (value === null || value === undefined || value === '') {
+        return 0;
+    }
+
+    if (typeof value === 'number') {
+        return Number.isFinite(value) ? value : 0;
+    }
+
+    const cleaned = String(value)
+        .replace(/[₱,\s]/g, '')
+        .replace(/[()]/g, match => match === '(' ? '-' : '');
+
+    const result = Number(cleaned);
+
+    return Number.isFinite(result) ? result : 0;
+}
+
+function getRecordTotal(record) {
+    if (
+        record.total !== null &&
+        record.total !== undefined &&
+        record.total !== ''
+    ) {
+        return numericAmount(record.total);
+    }
+
+    return numericAmount(record.hospital) +
+        numericAmount(record.pf);
+}
+
+function getRecordPending(record) {
+    // Missing pending amounts are treated as unpaid,
+    // consistent with the existing isPaid() function.
+    if (
+        record.pending === null ||
+        record.pending === undefined ||
+        record.pending === ''
+    ) {
+        return getRecordTotal(record);
+    }
+
+    return numericAmount(record.pending);
+}
+
+function updateStats(records) {
+    const patients = new Set();
+
+    let totalBilling = 0;
+    let totalCollected = 0;
+    let pendingBalance = 0;
+
+    records.forEach(record => {
+        const patient = String(record.patient || '')
+            .trim()
+            .toLowerCase();
+
+        if (patient) {
+            patients.add(patient);
+        }
+
+        const total = getRecordTotal(record);
+        const pending = getRecordPending(record);
+
+        totalBilling += total;
+        pendingBalance += pending;
+        totalCollected += total - pending;
+    });
+
+    $('statPatients').textContent =
+        patients.size.toLocaleString('en-PH');
+
+    $('statBilling').textContent = money(totalBilling);
+    $('statCollected').textContent = money(totalCollected);
+    $('statPending').textContent = money(pendingBalance);
+}
 function isPaid(record) {
     const pending = record.pending;
 
@@ -168,7 +248,7 @@ function loadData() {
 
 document.addEventListener('DOMContentLoaded', () => {
     loadData();
-});
+}, { once: true });
 
 // ==========================================
 // HMO FILTER
@@ -268,7 +348,7 @@ function render() {
 
         return true;
     });
-
+    updateStats(filteredRecords);
     updateTable();
 }
 
