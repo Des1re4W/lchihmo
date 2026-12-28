@@ -89,7 +89,7 @@ document.addEventListener("DOMContentLoaded", () => {
             loginMessage.textContent = "Login successful. Redirecting...";
             loginMessage.className = "message success";
 
-            window.location.href = "/index.html";
+            window.location.href = "/index";
 
         } catch (error) {
 
