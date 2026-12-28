@@ -1057,6 +1057,7 @@ body:has(#loading:not(.hidden)) {
     th:nth-child(2),
     td:nth-child(2) {
         width: 15%;
+        font-size: 7px;
     }
 
     td:nth-child(3) {
