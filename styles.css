@@ -27,7 +27,13 @@
     --shadow: 0 4px 18px rgba(16, 42, 67, 0.045);
     --radius: 13px;
 }
+/* ==========================================
+   HIDDEN ELEMENTS
+========================================== */
 
+.hidden {
+    display: none !important;
+}
 /* ==========================================
    RESET
 ========================================== */
@@ -126,18 +132,6 @@ button {
 .brand small {
     color: #a8b8c9;
     font-size: 11px;
-}
-
-
-.sidebar-footer {
-    margin-top: auto;
-    display: grid;
-    gap: 6px;
-    padding: 15px 10px 0;
-    border-top: 1px solid rgba(255, 255, 255, .09);
-    color: #8498ac;
-    font-size: 10px;
-    letter-spacing: .3px;
 }
 
 /* ==========================================
