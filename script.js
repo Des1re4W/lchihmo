@@ -8,21 +8,21 @@ const API_URL = "https://script.google.com/macros/s/AKfycbykNg2AMeCOTKRBpth9fVWm
 // FORMATTING
 // ==========================================
 function changePageSize() {
-  pageSize = Number($('pageSize').value);
-  currentPage = 1;
-  updateTable();
+    pageSize = Number($('pageSize').value);
+    currentPage = 1;
+    updateTable();
 }
 
 function changePage(direction) {
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredRecords.length / pageSize)
-  );
+    const totalPages = Math.max(
+        1,
+        Math.ceil(filteredRecords.length / pageSize)
+    );
 
-  currentPage += direction;
-  currentPage = Math.max(1, Math.min(currentPage, totalPages));
+    currentPage += direction;
+    currentPage = Math.max(1, Math.min(currentPage, totalPages));
 
-  updateTable();
+    updateTable();
 }
 function money(value) {
     return Number(value || 0).toLocaleString('en-PH', {
@@ -30,7 +30,15 @@ function money(value) {
         currency: 'PHP'
     });
 }
+function isPaid(record) {
+    const pending = record.pending;
 
+    if (pending === null || pending === undefined || pending === '') {
+        return false;
+    }
+
+    return Number(pending) === 0;
+}
 function escapeHTML(value) {
     return String(value ?? '').replace(/[&<>"']/g, c => ({
         '&': '&amp;',
@@ -244,8 +252,8 @@ function render() {
             r.sheet !== hmo
         ) return false;
 
-        if (status === 'PAID' && !r.paid) return false;
-        if (status === 'UNPAID' && r.paid) return false;
+        if (status === 'PAID' && !isPaid(r)) return false;
+        if (status === 'UNPAID' && isPaid(r)) return false;
 
         const searchable = [
             r.patient,
@@ -276,7 +284,7 @@ function updateDashboard() {
     );
 
     const paid = filteredRecords.reduce(
-        (sum, r) => sum + (r.paid ? Number(r.total || 0) : 0), 0
+        (s, r) => s + (isPaid(r) ? Number(r.total || 0) : 0), 0
     );
 
     const pending = filteredRecords.reduce(
@@ -293,28 +301,28 @@ function updateDashboard() {
 // BILLING TABLE
 // ==========================================
 function updateTable() {
-  const body = $('billingTable');
+    const body = $('billingTable');
 
-  const totalRecords = filteredRecords.length;
-  const totalPages = Math.max(1, Math.ceil(totalRecords / pageSize));
+    const totalRecords = filteredRecords.length;
+    const totalPages = Math.max(1, Math.ceil(totalRecords / pageSize));
 
-  currentPage = Math.min(currentPage, totalPages);
+    currentPage = Math.min(currentPage, totalPages);
 
-  const startIndex = (currentPage - 1) * pageSize;
-  const endIndex = Math.min(startIndex + pageSize, totalRecords);
+    const startIndex = (currentPage - 1) * pageSize;
+    const endIndex = Math.min(startIndex + pageSize, totalRecords);
 
-  const pageRecords = filteredRecords.slice(startIndex, endIndex);
+    const pageRecords = filteredRecords.slice(startIndex, endIndex);
 
-  if (!pageRecords.length) {
-    body.innerHTML = `
+    if (!pageRecords.length) {
+        body.innerHTML = `
       <tr>
         <td colspan="10" style="text-align:center;padding:35px">
           No billing records found.
         </td>
       </tr>
     `;
-  } else {
-    body.innerHTML = pageRecords.map(r => `
+    } else {
+        body.innerHTML = pageRecords.map(r => `
       <tr>
         <td class="patient-name">${escapeHTML(r.patient)}</td>
         <td>${escapeHTML(r.date)}</td>
@@ -325,26 +333,26 @@ function updateTable() {
         <td class="amount"><b>${money(r.total)}</b></td>
         <td class="amount">${money(r.pending)}</td>
         <td>
-          <span class="status ${r.paid ? 'paid' : 'unpaid'}">
-            ${r.paid ? 'PAID' : 'UNPAID'}
-          </span>
+        <span class="status ${isPaid(r) ? 'paid' : 'unpaid'}">
+            ${isPaid(r) ? 'PAID' : 'UNPAID'}
+        </span>
         </td>
         <td>${escapeHTML(r.checkNumber || '—')}</td>
       </tr>
     `).join('');
-  }
+    }
 
-  $('recordCount').textContent =
-    `Showing ${totalRecords ? startIndex + 1 : 0}–${endIndex} of ${totalRecords} records`;
+    $('recordCount').textContent =
+        `Showing ${totalRecords ? startIndex + 1 : 0}–${endIndex} of ${totalRecords} records`;
 
-  $('paginationInfo').textContent =
-    `${totalRecords.toLocaleString()} total records`;
+    $('paginationInfo').textContent =
+        `${totalRecords.toLocaleString()} total records`;
 
-  $('pageInfo').textContent =
-    `Page ${currentPage} of ${totalPages}`;
+    $('pageInfo').textContent =
+        `Page ${currentPage} of ${totalPages}`;
 
-  $('prevPage').disabled = currentPage <= 1;
-  $('nextPage').disabled = currentPage >= totalPages;
+    $('prevPage').disabled = currentPage <= 1;
+    $('nextPage').disabled = currentPage >= totalPages;
 }
 
 // ==========================================
@@ -357,7 +365,7 @@ function updateReports() {
     );
 
     const paid = filteredRecords.reduce(
-        (s, r) => s + (r.paid ? Number(r.total || 0) : 0), 0
+        (s, r) => s + (isPaid(r) ? Number(r.total || 0) : 0), 0
     );
 
     const pending = filteredRecords.reduce(
