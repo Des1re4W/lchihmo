@@ -269,33 +269,9 @@ function render() {
         return true;
     });
 
-    updateDashboard();
     updateTable();
-    updateReports();
 }
 
-// ==========================================
-// DASHBOARD
-// ==========================================
-
-function updateDashboard() {
-    const total = filteredRecords.reduce(
-        (sum, r) => sum + Number(r.total || 0), 0
-    );
-
-    const paid = filteredRecords.reduce(
-        (s, r) => s + (isPaid(r) ? Number(r.total || 0) : 0), 0
-    );
-
-    const pending = filteredRecords.reduce(
-        (sum, r) => sum + Number(r.pending || 0), 0
-    );
-
-    $('totalPatients').textContent = filteredRecords.length;
-    $('totalBilling').textContent = money(total);
-    $('totalPaid').textContent = money(paid);
-    $('totalPending').textContent = money(pending);
-}
 
 // ==========================================
 // BILLING TABLE
@@ -356,31 +332,6 @@ function updateTable() {
 }
 
 // ==========================================
-// REPORT SUMMARY
-// ==========================================
-
-function updateReports() {
-    const total = filteredRecords.reduce(
-        (s, r) => s + Number(r.total || 0), 0
-    );
-
-    const paid = filteredRecords.reduce(
-        (s, r) => s + (isPaid(r) ? Number(r.total || 0) : 0), 0
-    );
-
-    const pending = filteredRecords.reduce(
-        (s, r) => s + Number(r.pending || 0), 0
-    );
-
-    $('reportSummary').innerHTML = `
-    <p>Total Records: ${filteredRecords.length}</p>
-    <p>Total Billing: ${money(total)}</p>
-    <p>Total Collected: ${money(paid)}</p>
-    <p>Outstanding Balance: ${money(pending)}</p>
-  `;
-}
-
-// ==========================================
 // CLEAR FILTERS
 // ==========================================
 
@@ -394,25 +345,6 @@ function clearFilters() {
     render();
 }
 
-// ==========================================
-// PAGE NAVIGATION
-// ==========================================
-
-function showPage(page, button) {
-    document.querySelectorAll('.page').forEach(p =>
-        p.classList.add('hidden')
-    );
-
-    $(page).classList.remove('hidden');
-
-    document.querySelectorAll('.nav').forEach(n =>
-        n.classList.remove('active')
-    );
-
-    button.classList.add('active');
-
-    $('pageTitle').textContent = button.textContent.trim();
-}
 
 // ==========================================
 // ERROR MESSAGE
