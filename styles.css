@@ -1447,3 +1447,42 @@ body:has(#loading:not(.hidden)) {
         margin-top: 5px;
     }
 }
+.stat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.stat-header .stat-label {
+    margin-bottom: 0;
+}
+
+.stat-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 5px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.stat-toggle:hover {
+    background: var(--gold-light);
+    color: var(--navy);
+}
+
+.stat-toggle svg {
+    width: 17px;
+    height: 17px;
+}
+
+.stat-value {
+    margin-top: 12px;
+}

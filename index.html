@@ -111,25 +111,61 @@
                 <div class="stats-grid">
 
                     <div class="stat-card">
-                        <div class="stat-label">TOTAL PATIENTS</div>
+                        <div class="stat-header">
+                            <div class="stat-label">TOTAL PATIENTS</div>
+                            <button class="stat-toggle" onclick="toggleStat('statPatients', this)"
+                                aria-label="Hide total patients" title="Hide value">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+                                    <circle cx="12" cy="12" r="3" />
+                                </svg>
+                            </button>
+                        </div>
                         <div class="stat-value" id="statPatients">0</div>
                         <div class="stat-caption">Unique patients</div>
                     </div>
 
                     <div class="stat-card">
-                        <div class="stat-label">TOTAL BILLING</div>
+                        <div class="stat-header">
+                            <div class="stat-label">TOTAL BILLING</div>
+                            <button class="stat-toggle" onclick="toggleStat('statBilling', this)"
+                                aria-label="Hide total billing" title="Hide value">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+                                    <circle cx="12" cy="12" r="3" />
+                                </svg>
+                            </button>
+                        </div>
                         <div class="stat-value" id="statBilling">₱0.00</div>
                         <div class="stat-caption">Hospital + PF billing</div>
                     </div>
 
                     <div class="stat-card">
-                        <div class="stat-label">TOTAL COLLECTED</div>
+                        <div class="stat-header">
+                            <div class="stat-label">TOTAL COLLECTED</div>
+                            <button class="stat-toggle" onclick="toggleStat('statCollected', this)"
+                                aria-label="Hide total collected" title="Hide value">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+                                    <circle cx="12" cy="12" r="3" />
+                                </svg>
+                            </button>
+                        </div>
                         <div class="stat-value" id="statCollected">₱0.00</div>
                         <div class="stat-caption">Amount already paid</div>
                     </div>
 
                     <div class="stat-card">
-                        <div class="stat-label">PENDING BALANCE</div>
+                        <div class="stat-header">
+                            <div class="stat-label">PENDING BALANCE</div>
+                            <button class="stat-toggle" onclick="toggleStat('statPending', this)"
+                                aria-label="Hide pending balance" title="Hide value">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+                                    <circle cx="12" cy="12" r="3" />
+                                </svg>
+                            </button>
+                        </div>
                         <div class="stat-value" id="statPending">₱0.00</div>
                         <div class="stat-caption">Outstanding balance</div>
                     </div>
