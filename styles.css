@@ -1066,6 +1066,7 @@ body:has(#loading:not(.hidden)) {
         padding: 4px 2px;
         white-space: normal;
         overflow-wrap: anywhere;
+        font-weight: bold;
     }
 
     th:nth-child(7),
